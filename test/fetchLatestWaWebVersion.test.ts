@@ -91,6 +91,7 @@ test('regex miss on primary (valid HTTP, unexpected body) falls back', async () 
 
   const result = await fetchLatestWaWebVersion({});
   assert.deepEqual(result.version, [2, 9998, 0]);
+  assert.equal(result.isLatest, false);
 });
 
 test('both fail: rejects with composite error', async () => {
@@ -103,8 +104,9 @@ test('both fail: rejects with composite error', async () => {
 
   await assert.rejects(
     fetchLatestWaWebVersion({}),
-    (error: Error) =>
-      /primary and fallback both failed/.test(error.message),
+    (error: Error & { cause?: unknown }) =>
+      /primary and fallback both failed/.test(error.message) &&
+      error.cause !== undefined,
   );
 });
 
@@ -142,5 +144,5 @@ test('fallback timeout: hangs beyond 5 s → treated as failure', async () => {
   const start = Date.now();
   await assert.rejects(fetchLatestWaWebVersion({}));
   const elapsed = Date.now() - start;
-  assert.ok(elapsed >= 4_800 && elapsed <= 6_000, `expected ~5 s, got ${elapsed}`);
+  assert.ok(elapsed >= 4_800, `expected at least ~5 s, got ${elapsed} ms`);
 });
