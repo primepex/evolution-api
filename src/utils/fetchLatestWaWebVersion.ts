@@ -59,6 +59,7 @@ async function fetchFromWhatsAppWeb(options: AxiosRequestConfig<{}>): Promise<Re
     timeout: HTTP_TIMEOUT_MS,
     responseType: 'text',
   });
+  // Matches both `"client_revision":N` and `\"client_revision\":N` (escaped JSON embedded in minified sw.js).
   const match = /\\?"client_revision\\?":\s*(\d+)/.exec(data);
   if (!match?.[1]) {
     throw new Error('client_revision not found in sw.js response');
